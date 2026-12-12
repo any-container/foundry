@@ -25,9 +25,9 @@ Steps in order. Each depends on the ones before it unless marked as parallel.
 | 2 | **Catalogue schema.** Add trait kind (behavioural or medium), media and strains to `foundry.sqlite3`; register them from front matter. Register Ruby on Rails as the first medium and this trait as its first medium trait. | foundry | `register_layer.rb` registers all three; strain completeness and portability are checked at registration. |
 | 3 | **Pathway queries.** `upstream(trait)`, `downstream(trait)`, and the key specs a mutant of a trait must pass. | foundry | Callable from the screen runner. |
 | 4 | **Specimen manifest.** The specimen declares its strain, its medium, the foundry commit it is pinned to, and for each expression its trait and blobs. | specimen | `rails-template` has a manifest with this trait's expression. |
-| 5 | **Mutant format.** One file per mutant under the expression: id, target spec, locus (blob SHA, path, start and end line:char) and the diff. | specimen | Format documented; a tool checks every locus against its blob; this trait has at least two mutants. |
-| 6 | **Screen runner.** Runs the baseline, then each mutant: apply, run its target spec (must fail) and the key specs of every trait not downstream (must pass), revert. Writes the observations. | foundry | Screens `rails-template` locally and in CI. |
-| 7 | **Growth check.** On a specimen PR: exactly one new expression, in pathway order, with mutants; the whole screen passes. | specimen | A required CI check on `rails-template`. Growing this trait as step one passes it. |
+| 5 | **Mutant format.** One file per mutant under the expression: id, target spec, base blob SHA and path, and a patch. The locus (start and end line:char) is derived from the base blob and patch and reported, not authored. | specimen | Format documented; a tool checks that each patch applies cleanly to its base blob and derives its locus; this trait has at least two mutants. |
+| 6 | **Screen runner.** Runs the baseline, then each mutant: apply its patch to its base blob (deriving and reporting its locus), run its target spec (must fail) and the key specs of every trait not downstream (must pass), revert. Writes the observations. | foundry | Screens `rails-template` locally and in CI. |
+| 7 | **Growth check.** On a specimen PR: a growth PR adds exactly one new expression, in pathway order, with mutants; a maintenance PR adds none and may change existing expressions or other files. Both run the whole screen. | specimen | A required CI check on `rails-template`. Growing this trait as step one passes it, and a maintenance PR passes without adding an expression. |
 | 8 | **Document the medium stage.** How to add a medium, a medium trait and its mutants. | foundry | A second medium trait could be added from the docs alone. |
 
 ### Behavioural stage: `session`
@@ -48,15 +48,6 @@ Not on the critical path, later:
 - Screen cost control: caching, parallel boots, screening only changed expressions.
 
 ## Spec technology
-
-Specs are black-box: they talk to a running specimen over HTTP or through a browser. That is what makes them tech-agnostic, so the runner itself can be Ruby whatever the specimen's medium.
-
-| Option | What it is | For | Against |
-|--------|-----------|-----|---------|
-| **RSpec + Capybara + an HTTP client** | Plain RSpec files pointed at a base URL. Capybara with Cuprite or Playwright for the browser, Faraday or similar for HTTP. | Already known. One layer of code. Metadata (`key: true, security: true`) is native. | Specs are Ruby, so less readable as documentation. |
-| **Cucumber (Gherkin)** | Plain-language `.feature` files (`Given / When / Then`) plus Ruby step definitions. | Feature files read like the trait description. Tags (`@key`, `@security`) fit the model. Runners exist in other languages (godog, cucumber-js) if foundry ever needs them. | Two layers to maintain: feature text and step glue. Step libraries sprawl. |
-| **Hurl** | Plain-text HTTP request and assertion files, run by a CLI. | Very readable for API and auth flows. Good for security checks on headers, cookies, redirects. | No browser. Not Ruby. Limited logic. |
-| **Schemathesis or similar** | Property-based fuzzing from an OpenAPI schema. | Strong security bias: finds what hand-written specs miss. | Needs a schema. A supplement, not the spec format. |
 
 **Decision: Cucumber** for behavioural trait specs, with Ruby step definitions using Capybara and an HTTP client. Feature files double as readable documentation of the trait, and `@key` and `@security` tags carry the spec metadata. Medium traits may use medium-specific specs, such as RSpec in Ruby on Rails (see [#12](https://github.com/any-container/foundry/issues/12)). Hurl or Schemathesis can be added later as extra security specs.
 
@@ -95,9 +86,14 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    PR["PR to specimen"] --> G{"exactly one new expression?<br/>parents already grown?<br/>has mutants?"}
-    G -->|no| X["fail"]
+    PR["PR to specimen"] --> N{"new expressions?"}
+    N -->|"one: growth"| G{"in pathway order?<br/>parents already grown?<br/>has mutants?"}
+    N -->|"none: maintenance"| V{"manifest still complete?"}
+    N -->|"more than one"| X["fail"]
+    G -->|no| X
     G -->|yes| SC["screen the whole specimen"]
+    V -->|no| X
+    V -->|yes| SC
     SC --> OK{"all observations<br/>match the rules?"}
     OK -->|yes| M["mergeable"]
     OK -->|no| X
@@ -111,7 +107,7 @@ flowchart TB
     A --> A1{"all pass?"}
     A1 -->|no| X["fail"]
     A1 -->|yes| L["for each mutant"]
-    L --> P["apply diff at locus, boot"]
+    L --> P["derive locus, apply patch to base blob, boot"]
     P --> T["run target spec<br/>must fail"]
     T --> K["run key specs of traits<br/>not downstream<br/>must pass"]
     K --> RV["revert"]

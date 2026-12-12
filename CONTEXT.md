@@ -20,8 +20,8 @@ The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `regi
 | **Specimen** | A repository grown from one strain in one medium, for example `rails-template`. Grown one expression at a time, upstream first, starting with the medium traits. Its git history records the growth. |
 | **Expression** | One trait as built in a specimen. A specimen has exactly one expression per trait in its strain and per trait of its medium. An expression has many blobs and many mutants. |
 | **Blob** | One file of an expression, identified by git blob SHA and path. |
-| **Mutant** | A change to one expression, at one locus, that must fail a target spec. Mutants live in the specimen repository. |
-| **Locus** | Where a mutant changes code: one blob of its expression, plus start and end line:char. Points to the diff between the blob and the mutant. |
+| **Mutant** | A change to one expression, at one locus, that must fail a target spec. Mutants live in the specimen repository. Each has a base blob and a patch against it. |
+| **Locus** | Where a mutant changes code: one blob of its expression, plus start and end line:char. Derived from the mutant's base blob and patch; reported, not authored. |
 | **Screen** | One CI run of a specimen commit. Records many observations. Lives in the specimen repository. |
 | **Observation** | One spec run under one mutant, or under the unmutated baseline: passed or failed. |
 | **Phenotype** | All observations of one mutant. Derived, not stored. |
@@ -38,6 +38,7 @@ The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `regi
 - **Portable strain.** A behavioural trait never has a medium trait as a parent. A specimen grows its medium traits first, and its behavioural expressions build on them, so the same strain can grow in any medium.
 - **Medium pathway.** A medium trait may only have parents in the same medium.
 - **Complete specimen.** A specimen has one expression per trait in its strain and its medium, no more and no fewer.
+- **Valid mutant base.** A mutant's patch applies cleanly to its base blob, which is a blob of its expression. The locus is derived from them. Changing an expression invalidates mutants whose base blobs change, so a maintenance PR must revalidate or update them.
 - **Iterative growth.** A specimen is grown, not built in one shot. Each step adds one expression and its mutants, medium traits first and then in pathway order, and its screen passes before the next step starts.
 
 ## Model
@@ -59,17 +60,19 @@ flowchart LR
         R["SPECIMEN<br/>repo, commit sha"]
         E["EXPRESSION<br/>one per trait in strain + medium"]
         B["BLOB<br/>blob sha, path"]
-        M["MUTANT<br/>id, target spec_id"]
-        L["LOCUS<br/>id, blob sha<br/>start line:char<br/>end line:char"]
-        D["DIFF<br/>original blob → mutant"]
+        M["MUTANT<br/>id, target spec_id<br/>base blob sha, patch"]
+        L["LOCUS (derived)<br/>blob sha<br/>start line:char<br/>end line:char"]
+        D["DIFF<br/>base blob + patch → mutant"]
         SC["SCREEN (CI run)<br/>specimen commit, run id"]
         O["OBSERVATION<br/>spec × mutant or baseline<br/>passed?"]
         R -->|"has one per trait"| E
         E -->|"has many"| B
         E -->|"has many"| M
-        M -->|"mutates at"| L
+        M -->|"has derived"| L
+        M -->|"changes one"| B
+        M -->|"applied to base blob"| D
         L -->|"in one"| B
-        L -->|"points to"| D
+        L -->|"derived from"| D
         R -->|"screened by"| SC
         SC -->|"records many"| O
         M -->|"observed in"| O
