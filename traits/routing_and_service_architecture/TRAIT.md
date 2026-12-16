@@ -1,9 +1,9 @@
 ---
-type: Layer
+type: Trait
 title: Routing and Service Architecture
 description: AGENTS.md routing and per-folder STANDARDS.md coding conventions.
 tags: [feature]
-layer: routing_and_service_architecture
+trait: routing_and_service_architecture
 generated: { by: process:claude-code, at: 2026-11-05T00:00:00Z }
 status: stable
 ---
@@ -27,4 +27,4 @@ Documentation only. Agents read `AGENTS.md`, then the `STANDARDS.md` in the fold
 ## Implementations
 | Folder | Stack | Details |
 |--------|-------|---------|
-| `rails/` | Rails 8.1, RSpec, ROM, Jbuilder | [rails/LAYER.md](rails/LAYER.md) |
+| `rails/` | Rails 8.1, RSpec, ROM, Jbuilder | [rails/TRAIT.md](rails/TRAIT.md) |

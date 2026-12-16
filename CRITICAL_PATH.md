@@ -8,7 +8,7 @@ Goal: a multi-stage growth CI, executed in Ruby, that grows a specimen one expre
 
 Growth is built in two stages. The first trait in each stage is the pilot that builds and documents its part of the pipeline.
 
-1. **Medium stage.** Migrate `routing_and_service_architecture` (Ruby on Rails), currently `layers/routing_and_service_architecture/`, into the first medium trait. That work builds the catalogue schema, specimen manifest, mutant format, screen runner and growth check, and documents each one.
+1. **Medium stage.** Migrate `routing_and_service_architecture` (Ruby on Rails), currently `traits/routing_and_service_architecture/`, into the first medium trait. That work builds the catalogue schema, specimen manifest, mutant format, screen runner and growth check, and documents each one.
 2. **Behavioural stage.** Add `session` as the first behavioural trait. That work adds Cucumber specs, the specimen contract and the spec runner.
 
 The walking skeleton is done when `rails-template` grows both expressions in two screened steps, each with at least two mutants.
@@ -22,7 +22,7 @@ Steps in order. Each depends on the ones before it unless marked as parallel.
 | # | Step | Repo | Done when |
 |---|------|------|-----------|
 | 1 | **Answer [#12](https://github.com/any-container/foundry/issues/12) for this trait.** What its mutants and key spec are. Its existing `spec/architecture/standards_spec.rb` (RSpec, medium-specific) is the starting point; a mutant might remove a `STANDARDS.md` or break an `AGENTS.md` symlink. | foundry | #12 has an answer, at least for this trait. |
-| 2 | **Catalogue schema.** Add trait kind (behavioural or medium), media and strains to `foundry.sqlite3`; register them from front matter. Register Ruby on Rails as the first medium and this trait as its first medium trait. | foundry | `register_layer.rb` registers all three; strain completeness and portability are checked at registration. |
+| 2 | **Catalogue schema.** Add trait kind (behavioural or medium), media and strains to `foundry.sqlite3`; register them from front matter. Register Ruby on Rails as the first medium and this trait as its first medium trait. | foundry | `register_trait.rb` registers all three; strain completeness and portability are checked at registration. |
 | 3 | **Pathway queries.** `upstream(trait)`, `downstream(trait)`, and the key specs a mutant of a trait must pass. | foundry | Callable from the screen runner. |
 | 4 | **Specimen manifest.** The specimen declares its strain, its medium, the foundry commit it is pinned to, and for each expression its trait and blobs. | specimen | `rails-template` has a manifest with this trait's expression. |
 | 5 | **Mutant format.** One file per mutant under the expression: id, target spec, base blob SHA and path, and a patch. The locus (start and end line:char) is derived from the base blob and patch and reported, not authored. | specimen | Format documented; a tool checks that each patch applies cleanly to its base blob and derives its locus; this trait has at least two mutants. |
@@ -42,7 +42,6 @@ Steps in order. Each depends on the ones before it unless marked as parallel.
 Not on the critical path, later:
 
 - Mutant discovery, for example with the [`mutant`](https://github.com/mbj/mutant) gem, proposing candidate mutants for an agent or human to curate.
-- Rename layer to trait across foundry.
 - Move the drafts workflow from features to traits.
 - A second medium (for example Go), to prove the specs are tech-agnostic.
 - Screen cost control: caching, parallel boots, screening only changed expressions.

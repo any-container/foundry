@@ -1,15 +1,26 @@
 # Agentic Foundry
 
-Relational index of layers. A layer is one end-to-end feature implementation, committed together; its git commit SHA is its id.
+Relational index of traits. A trait is one end-to-end feature implementation, committed together; its git commit SHA is its id. See [CONTEXT.md](CONTEXT.md) for the domain language.
 
 ## Front matter
 
-See [layers/CONTEXT.md](layers/CONTEXT.md).
+See [traits/CONTEXT.md](traits/CONTEXT.md).
 
-## Registration
+## Catalogue database
 
-PRs labelled `layer` run `.github/workflows/create-layer.yml`. It runs `ruby register_layer.rb <head sha>`, commits `foundry.sqlite3` to the PR branch, and comments the short SHA with success or failure.
+`foundry.sqlite3` is built from scratch and is not committed. The catalogue schema is created by the registration script.
 
-Local run: `gem install sqlite3 && ruby register_layer.rb`.
+Register the trait introduced by a commit:
 
-The script reads `layers/` in this repository's git history. Rows registered before the move from `any-container/rails-template` carry that repository's commit SHAs as ids.
+    gem install sqlite3 && ruby register_trait.rb [SHA ...]
+
+The script reads `traits/` in this repository's git history and looks for files with `type: Trait` front matter. Commits that only change payload files, or that registered already, are skipped.
+
+## Layout
+
+| Path | Contents |
+|------|----------|
+| `traits/` | Trait definitions and their medium-specific payloads. See [traits/CONTEXT.md](traits/CONTEXT.md). |
+| `specimens/` | Specimens grown from foundry, as submodules. `rails-template` is the first. |
+| `drafts/` | Draft traits, not yet registered. |
+| `workflows/` | The feature and draft workflow documentation. |

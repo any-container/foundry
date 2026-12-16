@@ -2,7 +2,7 @@
 
 Domain language for foundry and the specimens grown from it. Status: draft.
 
-The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `register_layer.rb`). A layer is a trait. The rename is not done yet.
+Foundry's catalogue vocabulary is **trait**: `traits/`, `TRAIT.md`, `register_trait.rb`.
 
 ## Glossary
 
@@ -43,7 +43,7 @@ The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `regi
 flowchart LR
     subgraph foundry["foundry (catalogue)"]
         T["TRAIT<br/>id: commit sha<br/>name, parents<br/>kind: behavioural or medium<br/>TRAIT.md"]
-        S["SPEC<br/>id, trait_id<br/>integration / e2e<br/>security flag, key flag<br/>(key = one e2e happy path per trait)<br/>HTTP or browser driver"]
+        S["SPEC<br/>id, trait_id<br/>behavioural: integration / e2e<br/>medium: medium-native<br/>security flag, key flag<br/>(key = one contract check per trait)<br/>HTTP or browser driver, RSpec, ..."]
         ST["STRAIN<br/>name<br/>set of behavioural traits"]
         MD["MEDIUM<br/>name, e.g. Ruby on Rails, Go<br/>set of medium traits"]
         T -->|"upstream of (pathway, transitive)"| T

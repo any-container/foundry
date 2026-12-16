@@ -1,4 +1,4 @@
-[submodule "implementations/rails-template"]
-	path = implementations/rails-template
+[submodule "specimens/rails-template"]
+	path = specimens/rails-template
 	url = https://github.com/any-container/rails-template
 	branch = main

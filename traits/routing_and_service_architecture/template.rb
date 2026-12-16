@@ -1,4 +1,4 @@
-# Routing and Service Architecture injection. See rails/LAYER.md.
+# Routing and Service Architecture injection. See rails/TRAIT.md.
 source_paths.unshift(File.expand_path("rails", __dir__))
 
 # Agent-tool files that point at AGENTS.md. Relative link target, keyed by path.
@@ -14,8 +14,8 @@ AGENT_FILE_LINKS = {
 }.freeze
 
 # 1. Copy AGENTS.md and the per-folder STANDARDS.md files. Thor prompts on conflicts.
-#    Symlinks in rails/ are recreated below, not copied as regular files. rails/LAYER.md is documentation, not payload.
-directory ".", ".", exclude_pattern: Regexp.union((AGENT_FILE_LINKS.keys + ["LAYER.md"]).map { |path| %r{/#{Regexp.escape(path)}\z} })
+#    Symlinks in rails/ are recreated below, not copied as regular files. rails/TRAIT.md is documentation, not payload.
+directory ".", ".", exclude_pattern: Regexp.union((AGENT_FILE_LINKS.keys + ["TRAIT.md"]).map { |path| %r{/#{Regexp.escape(path)}\z} })
 
 # 2. Link the other agent-tool files to AGENTS.md. Existing files are left alone.
 AGENT_FILE_LINKS.each do |path, target|
