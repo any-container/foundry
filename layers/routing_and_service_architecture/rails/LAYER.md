@@ -16,7 +16,7 @@ The template:
 - Copies `AGENTS.md` to the app root.
 - Copies `STANDARDS.md` into `app/controllers`, `app/controllers/concerns`, `app/jobs`, `app/models`, `app/services`, `app/relations`, `app/repos`, `app/views`, `db/rom`, `spec`.
 - Symlinks these to `AGENTS.md`: `CLAUDE.md`, `GEMINI.md`, `CONVENTIONS.md` (Aider), `.cursorrules`, `.windsurfrules`, `.clinerules`, `.rules` (Zed), `.github/copilot-instructions.md`. Any that already exist are left untouched.
-- Copies `spec/architecture/standards_spec.rb`, which checks that the 10 `STANDARDS.md` files exist and that `AGENTS.md` mentions each, and that no Ruby file in `app/` or `spec/` writes a symbol key with a hash rocket.
+- Copies `spec/architecture/standards_spec.rb`, which checks that the 10 `STANDARDS.md` files exist and that `AGENTS.md` mentions each, that the 8 agent-tool files are symlinks to `AGENTS.md`, and that no Ruby file in `app/` or `spec/` writes a symbol key with a hash rocket.
 - Enables `Style/HashSyntax` in `.rubocop.yml` (appended, or the file is created). Left untouched if the file already mentions the cop.
 - Makes no gem, route, or initializer edits. Runs no migrations.
 
