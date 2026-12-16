@@ -2,7 +2,7 @@
 
 Domain language for foundry and the specimens grown from it. Status: draft.
 
-The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `register_layer.rb`). A layer is a trait. The rename is not done yet.
+Foundry's catalogue vocabulary is **trait**: `traits/`, `TRAIT.md`, `register_trait.rb`.
 
 ## Glossary
 
@@ -12,8 +12,8 @@ The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `regi
 | **Behavioural trait** | A trait that works in any medium, for example `session`. Its specs are tech-agnostic. |
 | **Medium trait** | A trait that only exists in one medium, for example Standard Ruby linting or `routing_and_service_architecture`. Shared by every specimen in that medium, whatever its strain. Its specs may be specific to the medium. |
 | **Medium** | The runtime or stack a specimen grows in, for example Ruby on Rails or Go. A medium has its own pathway of medium traits. |
-| **Spec** | An integration or end-to-end test of a trait, driven over HTTP or a browser, with a bias towards security. A trait has many specs. |
-| **Key spec** | The one end-to-end happy-path spec of a trait. Mutants of other traits run against it. |
+| **Spec** | A test of a trait. A behavioural spec is integration or end-to-end, driven over HTTP or a browser, with a bias towards security; a medium trait may use medium-native specs, such as RSpec in Ruby on Rails. A trait has many specs. |
+| **Key spec** | The one spec of a trait that is a single pass/fail contract check. Mutants of other traits run against it. A behavioural trait uses its end-to-end happy-path spec (`@key` scenario); a medium trait uses a medium-native contract spec, which is not necessarily end to end. |
 | **Pathway** | The transitive upstream and downstream dependencies between traits. A parent is upstream of its children. |
 | **Strain** | A named set of behavioural traits in foundry. It includes every trait upstream of its members. A strain has no medium, so it can grow in any medium. |
 | **Catalogue** | Foundry: holds traits, specs, strains and media. |
@@ -25,10 +25,6 @@ The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `regi
 | **Screen** | One CI run of a specimen commit. Records many observations. Lives in the specimen repository. |
 | **Observation** | One spec run under one mutant, or under the unmutated baseline: passed or failed. |
 | **Phenotype** | All observations of one mutant. Derived, not stored. |
-
-## Open questions
-
-- **Mutants and key specs for medium traits.** Undecided whether medium traits have mutants and a key spec, and if so what they look like (a linting key spec would not be end to end). Tracked in [#12](https://github.com/any-container/foundry/issues/12).
 
 ## Rules
 
@@ -47,7 +43,7 @@ The repository still uses the older term **layer** (`layers/`, `LAYER.md`, `regi
 flowchart LR
     subgraph foundry["foundry (catalogue)"]
         T["TRAIT<br/>id: commit sha<br/>name, parents<br/>kind: behavioural or medium<br/>TRAIT.md"]
-        S["SPEC<br/>id, trait_id<br/>integration / e2e<br/>security flag, key flag<br/>(key = one e2e happy path per trait)<br/>HTTP or browser driver"]
+        S["SPEC<br/>id, trait_id<br/>behavioural: integration / e2e<br/>medium: medium-native<br/>security flag, key flag<br/>(key = one contract check per trait)<br/>HTTP or browser driver, RSpec, ..."]
         ST["STRAIN<br/>name<br/>set of behavioural traits"]
         MD["MEDIUM<br/>name, e.g. Ruby on Rails, Go<br/>set of medium traits"]
         T -->|"upstream of (pathway, transitive)"| T

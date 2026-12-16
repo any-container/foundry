@@ -31,6 +31,29 @@ RSpec.describe "STANDARDS.md files" do
     end
   end
 
+  describe "agent-tool files" do
+    # Each one points at AGENTS.md, the single routing file.
+    agent_file_links = {
+      "CLAUDE.md" => "AGENTS.md",
+      "GEMINI.md" => "AGENTS.md",
+      "CONVENTIONS.md" => "AGENTS.md",
+      ".cursorrules" => "AGENTS.md",
+      ".windsurfrules" => "AGENTS.md",
+      ".clinerules" => "AGENTS.md",
+      ".rules" => "AGENTS.md",
+      ".github/copilot-instructions.md" => "../AGENTS.md"
+    }
+
+    agent_file_links.each do |path, target|
+      it "symlinks #{path} to #{target}" do
+        file = Rails.root.join(path)
+
+        expect(file.symlink?).to be(true), "#{path} is not a symlink"
+        expect(file.readlink.to_s).to eq(target)
+      end
+    end
+  end
+
   describe "hash syntax" do
     # A symbol key written with a hash rocket, e.g. `:name => value`.
     symbol_rocket = /(?<![:\w]):[A-Za-z_]\w*[?!]?\s*=>/
