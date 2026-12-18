@@ -121,7 +121,8 @@ RSpec.describe Foundry::Registration do
     it "rejects a trait without exactly one key spec" do
       errors = errors_after do |dir|
         edit(dir.join("traits/login/TRAIT.md")) { |s| s.sub("key: true", "key: false") }
-        edit(dir.join("traits/session/TRAIT.md")) { |s| s.sub("specs:\n", "specs:\n  - { path: key_check.rb, key: true }\n") }
+        dir.join("traits/session/other_check.rb").write("# other check\n")
+        edit(dir.join("traits/session/TRAIT.md")) { |s| s.sub("specs:\n", "specs:\n  - { path: other_check.rb, key: true }\n") }
       end
       expect(errors).to contain_exactly(
         "traits/login/TRAIT.md: must have exactly one key spec, has 0",
@@ -148,6 +149,24 @@ RSpec.describe Foundry::Registration do
     it "rejects a behavioural trait with a medium" do
       errors = errors_after { |dir| edit(dir.join("traits/session/TRAIT.md")) { |s| s.sub("kind: behavioural", "kind: behavioural\nmedium: rails") } }
       expect(errors).to eq(["traits/session/TRAIT.md: a behavioural trait has no medium"])
+    end
+
+    it "rejects duplicate parents, strain members and specs" do
+      errors = errors_after do |dir|
+        edit(dir.join("traits/login/TRAIT.md")) { |s| s.sub("[session]", "[session, session]") }
+        edit(dir.join("strains/auth/STRAIN.md")) { |s| s.sub("traits: [", "traits: [login, ") }
+        edit(dir.join("traits/session/TRAIT.md")) { |s| s.sub("specs:\n", "specs:\n  - { path: ./key_check.rb }\n") }
+      end
+      expect(errors).to contain_exactly(
+        "traits/login/TRAIT.md: parents lists session more than once",
+        "strains/auth/STRAIN.md: traits lists login more than once",
+        "traits/session/TRAIT.md: specs list traits/session/key_check.rb more than once"
+      )
+    end
+
+    it "rejects a spec outside its trait's folder" do
+      errors = errors_after { |dir| edit(dir.join("traits/login/TRAIT.md")) { |s| s.sub("path: key_check.rb", "path: ../session/key_check.rb") } }
+      expect(errors).to eq(['traits/login/TRAIT.md: spec "../session/key_check.rb" must be inside traits/login/'])
     end
 
     it "rejects a strain member that is not registered" do

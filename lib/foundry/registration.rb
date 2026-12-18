@@ -125,10 +125,13 @@ module Foundry
 
     def names(data, path, key)
       value = data.fetch(key, [])
-      return value if value.is_a?(Array) && value.all?(String)
-
-      error(path, "#{key} must be a list of names")
-      []
+      unless value.is_a?(Array) && value.all?(String)
+        error(path, "#{key} must be a list of names")
+        return []
+      end
+      duplicates = value.tally.select { |_, count| count > 1 }.keys
+      error(path, "#{key} lists #{duplicates.join(", ")} more than once") unless duplicates.empty?
+      value.uniq
     end
 
     def load_media
@@ -157,13 +160,20 @@ module Foundry
         return []
       end
       specs = entries.map do |entry|
-        spec_path = path.dirname.join(entry["path"].to_s)
-        error(path, "spec #{entry["path"].inspect} does not exist") unless entry["path"].is_a?(String) && spec_path.file?
+        spec_path = path.dirname.join(entry["path"].to_s).cleanpath
+        if !spec_path.to_s.start_with?("#{path.dirname}/")
+          # Keeps spec paths unique across traits: each lives in its trait's folder.
+          error(path, "spec #{entry["path"].inspect} must be inside #{relative(path.dirname)}/")
+        elsif !(entry["path"].is_a?(String) && spec_path.file?)
+          error(path, "spec #{entry["path"].inspect} does not exist")
+        end
         %w[key security].each do |flag|
           error(path, "spec #{entry["path"]}: #{flag} must be true or false") unless [nil, true, false].include?(entry[flag])
         end
         Spec.new(path: relative(spec_path), key: entry["key"] == true, security: entry["security"] == true)
       end
+      duplicates = specs.map(&:path).tally.select { |_, count| count > 1 }.keys
+      error(path, "specs list #{duplicates.join(", ")} more than once") unless duplicates.empty?
       key_specs = specs.count(&:key)
       error(path, "must have exactly one key spec, has #{key_specs}") unless key_specs == 1
       specs
