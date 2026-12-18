@@ -19,25 +19,29 @@ Steps in order. Each depends on the ones before it unless marked as parallel.
 
 ### Medium stage: `routing_and_service_architecture`
 
-| # | Step | Repo | Done when |
-|---|------|------|-----------|
-| 1 | **Answer [#12](https://github.com/any-container/foundry/issues/12) for this trait.** What its mutants and key spec are. Its existing `spec/architecture/standards_spec.rb` (RSpec, medium-specific) is the starting point; a mutant might remove a `STANDARDS.md` or break an `AGENTS.md` symlink. | foundry | #12 has an answer, at least for this trait. |
-| 2 | **Catalogue schema.** Add trait kind (behavioural or medium), media and strains to `foundry.sqlite3`; register them from front matter. Register Ruby on Rails as the first medium and this trait as its first medium trait. | foundry | `register_trait.rb` registers all three; strain completeness and portability are checked at registration. |
-| 3 | **Pathway queries.** `upstream(trait)`, `downstream(trait)`, and the key specs a mutant of a trait must pass. | foundry | Callable from the screen runner. |
-| 4 | **Specimen manifest.** The specimen declares its strain, its medium, the foundry commit it is pinned to, and for each expression its trait and blobs. | specimen | `rails-template` has a manifest with this trait's expression. |
-| 5 | **Mutant format.** One file per mutant under the expression: id, target spec, base blob SHA and path, and a patch. The locus (start and end line:char) is derived from the base blob and patch and reported, not authored. | specimen | Format documented; a tool checks that each patch applies cleanly to its base blob and derives its locus; this trait has at least two mutants. |
-| 6 | **Screen runner.** Runs the baseline, then each mutant: apply its patch to its base blob (deriving and reporting its locus), run its target spec (must fail) and the key specs of every trait not downstream (must pass), revert. Writes the observations. | foundry | Screens `rails-template` locally and in CI. |
-| 7 | **Growth check.** On a specimen PR: a growth PR adds exactly one new expression, in pathway order, with mutants; a maintenance PR adds none and may change existing expressions or other files. Both run the whole screen. | specimen | A required CI check on `rails-template`. Growing this trait as step one passes it, and a maintenance PR passes without adding an expression. |
-| 8 | **Document the medium stage.** How to add a medium, a medium trait and its mutants. | foundry | A second medium trait could be added from the docs alone. |
+| # | Step | Repo | Done when | Status |
+|---|------|------|-----------|--------|
+| 1 | **Answer [#12](https://github.com/any-container/foundry/issues/12) for this trait.** What its mutants and key spec are. Its existing `spec/architecture/standards_spec.rb` (RSpec, medium-specific) is the starting point; a mutant might remove a `STANDARDS.md` or break an `AGENTS.md` symlink. | foundry | #12 has an answer, at least for this trait. | Done, [#14](https://github.com/any-container/foundry/pull/14) |
+| 2a | **Ruby tests and CI.** Add a Gemfile, an RSpec suite and a CI workflow that runs it on every PR, whatever its base branch. | foundry | A PR shows a passing RSpec check. | Todo |
+| 2b | **Catalogue schema.** Build the catalogue database, `foundry.sqlite3`, with trait kind (behavioural or medium), media and strains, and a registration script that reads them from front matter. Register Ruby on Rails as the first medium and this trait as its first medium trait. | foundry | Registration registers all three; strain completeness and portability are checked at registration; tests pass in foundry's PR CI. | Todo |
+| 3 | **Pathway queries.** `upstream(trait)`, `downstream(trait)`, and the key specs a mutant of a trait must pass. | foundry | Callable from the screen runner. | Todo |
+| 4 | **Specimen manifest.** The specimen declares its strain, its medium, the foundry commit it is pinned to, and for each expression its trait and blobs. | specimen | `rails-template` has a manifest with this trait's expression. | Todo |
+| 5 | **Mutant format.** One file per mutant under the expression: id, target spec, base blob SHA and path, and a patch. The locus (start and end line:char) is derived from the base blob and patch and reported, not authored. | specimen | Format documented; a tool checks that each patch applies cleanly to its base blob and derives its locus; this trait has at least two mutants. | Todo |
+| 6a | **Screen runner, local.** Runs the baseline, then each mutant: apply its patch to its base blob (deriving and reporting its locus), run its target spec (must fail) and the key specs of every trait not downstream (must pass), revert. Writes the observations. | foundry | Screens `rails-template` locally. | Todo |
+| 6b | **Screen runner in CI.** Run the screen runner in CI. | foundry | Screens `rails-template` in CI. | Todo |
+| 7a | **Growth check.** On a specimen PR: a growth PR adds exactly one new expression, in pathway order, with mutants; a maintenance PR adds none and may change existing expressions or other files. Both run the whole screen. | specimen | A CI check on `rails-template`. Growing this trait as step one passes it, and a maintenance PR passes without adding an expression. | Todo |
+| 7b | **Require the growth check.** Make it a required check in `rails-template` branch protection. Human step: needs admin access. | specimen | Merging is blocked when the growth check fails. | Todo |
+| 8 | **Document the medium stage.** How to add a medium, a medium trait and its mutants. | foundry | A second medium trait could be added from the docs alone. | Todo |
 
 ### Behavioural stage: `session`
 
-| # | Step | Repo | Done when |
-|---|------|------|-----------|
-| 9 | **Spec format.** Cucumber `.feature` files in `specs/<trait>/`, tagged `@key` (one per trait) and `@security`. Shared step definitions in Ruby, in foundry. Parallel with 1–8. | foundry | `specs/CONTEXT.md` describes it; one example feature exists. |
-| 10 | **Specimen contract.** How the spec runner reaches a specimen: a boot command, a base URL, a health check, a reset between runs. | foundry | Documented; `rails-template` implements it. |
-| 11 | **Spec runner.** Runs chosen features against a base URL with Cucumber, Capybara (browser) and an HTTP client, and writes one observation per scenario as JSON. The screen runner uses it, booting the specimen per mutant. | foundry | Runs the example feature against `rails-template` locally and in CI. |
-| 12 | **First behavioural trait.** Write `session` features, grow its expression and mutants in `rails-template`. | both | Screen passes. The walking skeleton is done. |
+| # | Step | Repo | Done when | Status |
+|---|------|------|-----------|--------|
+| 9 | **Spec format.** Cucumber `.feature` files in `specs/<trait>/`, tagged `@key` (one per trait) and `@security`. Shared step definitions in Ruby, in foundry. Parallel with 1–8. | foundry | `specs/CONTEXT.md` describes it; one example feature exists. | Todo |
+| 10 | **Specimen contract.** How the spec runner reaches a specimen: a boot command, a base URL, a health check, a reset between runs. | foundry | Documented; `rails-template` implements it. | Todo |
+| 11 | **Spec runner.** Runs chosen features against a base URL with Cucumber, Capybara (browser) and an HTTP client, and writes one observation per scenario as JSON. The screen runner uses it, booting the specimen per mutant. | foundry | Runs the example feature against `rails-template` locally and in CI. | Todo |
+| 12a | **`session` features.** Write the `session` Cucumber features, including its `@key` scenario. | foundry | Features exist and run against `rails-template` with the spec runner. | Todo |
+| 12b | **Grow `session`.** Grow its expression and mutants in `rails-template`. | specimen | Screen passes. The walking skeleton is done. | Todo |
 
 Not on the critical path, later:
 

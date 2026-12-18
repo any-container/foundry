@@ -2,7 +2,7 @@
 
 Domain language for foundry and the specimens grown from it. Status: draft.
 
-Foundry's catalogue vocabulary is **trait**: `traits/`, `TRAIT.md`, `register_trait.rb`.
+Foundry's catalogue vocabulary is **trait**: `traits/`, `TRAIT.md`.
 
 ## Glossary
 

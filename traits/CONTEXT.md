@@ -1,6 +1,6 @@
 # Traits
 
-One folder per trait. A trait is one end-to-end feature implementation, committed together; its git commit SHA is its id. See [../README.md](../README.md) for registration and [../CONTEXT.md](../CONTEXT.md) for the domain language, including the difference between behavioural traits and medium traits.
+One folder per trait. A trait is one end-to-end feature implementation, committed together; its git commit SHA is its id. See [../CONTEXT.md](../CONTEXT.md) for the domain language, including the difference between behavioural traits and medium traits.
 
 ## Front matter
 
