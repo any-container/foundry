@@ -4,21 +4,26 @@ One folder per trait. A trait is one end-to-end feature implementation, committe
 
 ## Front matter
 
-Trait files use [OKF v0.2](https://github.com/GoogleCloudPlatform/open-knowledge-format) front matter. `type: Trait` marks a trait file; `trait`, `parents` and `siblings` are OKF extension keys.
+Trait files use [OKF v0.2](https://github.com/GoogleCloudPlatform/open-knowledge-format) front matter. `type: Trait` marks a trait file; `trait`, `kind`, `medium`, `parents`, `specs` and `siblings` are OKF extension keys. `bin/register` reads them into the catalogue (see [../CONTEXT.md](../CONTEXT.md#catalogue)).
 
     ---
     type: Trait
     title: Routing and Service Architecture
     description: AGENTS.md routing and per-folder STANDARDS.md coding conventions.
     tags: [feature]
-    trait: routing_and_service_architecture  # trait name, required
-    parents: [other_trait]                   # names; must already be registered (earlier commit)
-    siblings: [another_trait]                # names; must already be registered; one-way
+    trait: routing_and_service_architecture  # trait name, required; equals the folder name
+    kind: medium                             # behavioural or medium, required
+    medium: ruby_on_rails                    # medium traits only: a folder under media/
+    parents: [other_trait]                   # names of registered traits; default []
+    specs:                                   # paths relative to this folder; exactly one key: true
+      - { path: rails/spec/architecture/standards_spec.rb, key: true }
+      - { path: rails/spec/other_spec.rb, security: true }
+    siblings: [another_trait]                # names; one-way; not registered yet
     generated: { by: human:thom, at: 2026-11-05T00:00:00Z }
     status: stable
     ---
 
-Only files with `type: Trait` register. Payload files under `traits/<name>/rails/` are copied into host apps and carry no trait front matter. `children` is not written by hand; it is filled in when a child registers. A parent must be registered in an earlier commit than its child.
+Only files with `type: Trait` register. Payload files under `traits/<name>/rails/` are copied into host apps and carry no trait front matter. `children` is not written by hand; the catalogue derives it from `parents`. Registration checks that parents exist, not commit order.
 
 ## Structure
 
@@ -43,4 +48,5 @@ Only files with `type: Trait` register. Payload files under `traits/<name>/rails
 
 - Only files with `type: Trait` front matter register. Payload files carry none.
 - Injection is additive and idempotent. It never deletes host code, and leaves existing host files untouched or prompts on conflict.
-- A trait that depends on another lists it in `parents` and must be registered in a later commit.
+- A trait that depends on another lists it in `parents`. Behavioural traits never have medium-trait parents; medium traits only have parents in their own medium (see the rules in [../CONTEXT.md](../CONTEXT.md#rules)).
+- Every trait declares its specs, exactly one with `key: true`.

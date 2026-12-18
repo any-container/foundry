@@ -1,14 +1,8 @@
 # frozen_string_literal: true
 
-require "date"
-require "yaml"
-
 # Checks the trait layout rules in traits/CONTEXT.md.
 RSpec.describe "traits/" do
-  front_matter = lambda do |path|
-    match = File.read(path).match(/\A---\n(.*?)\n---\n/m)
-    match && YAML.safe_load(match[1], permitted_classes: [Date, Time])
-  end
+  front_matter = Foundry::FrontMatter.method(:read)
 
   trait_dirs = FOUNDRY_ROOT.glob("traits/*/").sort
 

@@ -6,6 +6,10 @@ source "https://rubygems.org"
 # (ruby/setup-ruby only builds the latest patch for newer runner images).
 ruby "~> 3.4.0"
 
+# Catalogue database (foundry.sqlite3). Native gem with precompiled platform
+# variants; Gemfile.lock lists the platforms so CI installs the prebuilt one.
+gem "sqlite3", "~> 2.7"
+
 group :test do
   gem "rspec", "~> 3.13"
 end

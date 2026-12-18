@@ -1,0 +1,20 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Builds the catalogue database from front matter under media/, traits/ and
+# strains/. Exits non-zero, listing every error, if the catalogue is invalid.
+#
+#   bin/register                  # writes foundry.sqlite3 at the repo root
+#   bin/register path/to/db.sqlite3
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require "foundry"
+
+database = ARGV.fetch(0, Foundry::DEFAULT_DATABASE)
+begin
+  counts = Foundry::Registration.register(database:)
+  puts "Registered #{counts[:media]} media, #{counts[:traits]} traits, #{counts[:strains]} strains in #{database}"
+rescue Foundry::Registration::Invalid => e
+  warn e.message
+  exit 1
+end
