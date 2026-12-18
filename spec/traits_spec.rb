@@ -35,6 +35,15 @@ RSpec.describe "traits/" do
         expect(dir.join("template.rb")).to be_file
       end
 
+      it "has no payload Markdown file that registers with type: Trait" do
+        registering = dir.glob("*/**/*.md").select do |path|
+          data = front_matter.call(path)
+          data.is_a?(Hash) && data["type"] == "Trait"
+        end
+
+        expect(registering).to be_empty
+      end
+
       dir.glob("*/TRAIT.md").each do |stack_trait|
         stack = stack_trait.dirname.basename
 
