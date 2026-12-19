@@ -30,4 +30,18 @@ RSpec.describe "the foundry catalogue" do
     expect(catalogue.strains.map { |strain| strain["name"] }).to eq(%w[bare])
     expect(catalogue.strain_traits("bare")).to be_empty
   end
+
+  it "answers pathway queries for routing_and_service_architecture, the only trait so far" do
+    trait = "routing_and_service_architecture"
+    expect(catalogue.upstream(trait)).to eq([])
+    expect(catalogue.downstream(trait)).to eq([])
+    expect(catalogue.specimen_traits(strain: "bare", medium: "ruby_on_rails")).to eq([trait])
+    expect(catalogue.required_key_specs(trait, strain: "bare", medium: "ruby_on_rails")).to eq([])
+  end
+
+  it "stores key spec paths that resolve to files under the foundry root" do
+    catalogue.traits.each do |trait|
+      expect(File).to exist(Foundry.absolute_path(catalogue.key_spec(trait["name"])["path"]))
+    end
+  end
 end
