@@ -58,7 +58,7 @@ Pathway queries, on `Foundry::Catalogue`, for the screen runner:
 | `required_key_specs(trait, strain:, medium:)` | The key specs a mutant of `trait` must pass (Independence rule), as `specs` rows sorted by trait. |
 | `required_key_specs_within(trait, scope)` | The same, with the scope given as trait names. |
 
-They raise `Foundry::Catalogue::NotFound` for an unknown trait, strain or medium, and `Foundry::Catalogue::OutOfScope` if the trait is not in scope. Spec paths are relative to the foundry root; `Foundry.absolute_path(path)` resolves one. `bin/pathway upstream|downstream|key-specs <trait> [--strain S --medium M | --traits a,b] [--absolute]` prints the same, one item per line, for shell callers.
+They raise `Foundry::Catalogue::NotFound` for an unknown trait, strain or medium, and `Foundry::Catalogue::OutOfScope` if the trait is not in scope. Spec paths are relative to the foundry root; `Foundry.absolute_path(path)` resolves one. A medium trait's specs are payload copied into the specimen (`traits/<name>/rails/spec/x_spec.rb` lands at `spec/x_spec.rb`), so a screen runner runs the specimen's copy and must map the foundry path to the specimen path; the catalogue does not record that mapping. `bin/pathway upstream|downstream|key-specs <trait> [--strain S --medium M | --traits a,b] [--absolute]` prints the same, one item per line, for shell callers.
 
 ## Model
 

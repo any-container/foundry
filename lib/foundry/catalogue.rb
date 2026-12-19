@@ -172,7 +172,13 @@ module Foundry
     # The key specs a mutant of `name` must pass, for a specimen grown from
     # `strain` in `medium` (Independence rule in CONTEXT.md). Rows of the specs
     # table, sorted by trait; paths are relative to the foundry root.
+    #
+    # A medium trait's specs are payload: its template copies them into the
+    # specimen (traits/<name>/rails/spec/x_spec.rb lands at spec/x_spec.rb), so
+    # the screen runner runs the specimen's copy, not foundry's. The catalogue
+    # does not record that mapping yet; the specimen manifest (step 4) should.
     def required_key_specs(name, strain:, medium:)
+      require_trait!(name)
       required_key_specs_within(name, specimen_traits(strain:, medium:))
     end
 
@@ -180,6 +186,7 @@ module Foundry
     # specs of every trait in `scope` that is neither `name` nor downstream of
     # it. `name` must be in `scope`.
     def required_key_specs_within(name, scope)
+      require_trait!(name)
       scope = scope.uniq
       scope.each { |trait| require_trait!(trait) }
       raise OutOfScope, "trait #{name} is not in scope: #{scope.sort.join(", ")}" unless scope.include?(name)

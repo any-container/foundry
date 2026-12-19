@@ -104,6 +104,13 @@ RSpec.describe "pathway queries" do
       expect { catalogue.required_key_specs("account", strain: "auth", medium: "rails") }
         .to raise_error(Foundry::Catalogue::OutOfScope)
     end
+
+    it "raises NotFound, not OutOfScope, for an unknown trait" do
+      expect { catalogue.required_key_specs("nope", strain: "auth", medium: "rails") }
+        .to raise_error(Foundry::Catalogue::NotFound, "unknown trait: nope")
+      expect { catalogue.required_key_specs_within("nope", %w[session]) }
+        .to raise_error(Foundry::Catalogue::NotFound, "unknown trait: nope")
+    end
   end
 
   describe "#required_key_specs_within" do
