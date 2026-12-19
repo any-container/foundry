@@ -29,7 +29,7 @@ Foundry's catalogue vocabulary is **trait**: `traits/`, `TRAIT.md`.
 ## Rules
 
 - **Valid spec.** Every spec passes on the baseline, and at least one mutant fails it.
-- **Independence.** A mutant of trait A fails its target spec, and passes the key spec of every trait not downstream of A: upstream traits and traits outside A's pathway alike. Only key specs are checked, to keep screens affordable. A mutant that breaks a non-key spec of such a trait can go unnoticed; this trade-off is accepted.
+- **Independence.** A mutant of trait A fails its target spec, and passes the key spec of every trait in its specimen that is neither A nor downstream of A: upstream traits and traits outside A's pathway alike. The specimen's traits are its strain's traits plus its medium's traits, so a mutant never runs another medium's or another strain's key specs. A's own key spec is not required: a mutant may break its own trait, and its target spec covers A. Only key specs are checked, to keep screens affordable. A mutant that breaks a non-key spec of such a trait can go unnoticed; this trade-off is accepted.
 - **Complete strain.** A strain contains every trait upstream of its members.
 - **Portable strain.** A behavioural trait never has a medium trait as a parent. A specimen grows its medium traits first, and its behavioural expressions build on them, so the same strain can grow in any medium.
 - **Medium pathway.** A medium trait may only have parents in the same medium.
@@ -48,6 +48,17 @@ Built by `bin/register` (library: `lib/foundry/`) from front matter into `foundr
 | `strains/<name>/STRAIN.md` | `type: Strain`, `strain: <name>`, `title`, `traits` (behavioural trait names, upstream included) |
 
 Tables: `media`, `traits` (kind, medium), `trait_parents` (pathway edges), `specs` (key and security flags), `strains`, `strain_traits`. Traits are keyed by name for now, not commit SHA. Ruby callers `require "foundry"` and use `Foundry::Catalogue.open`.
+
+Pathway queries, on `Foundry::Catalogue`, for the screen runner:
+
+| Method | Returns |
+|--------|---------|
+| `upstream(trait)`, `downstream(trait)` | Trait names, transitive, excluding the trait itself, sorted. Recursive CTEs over `trait_parents` with `UNION`, so diamonds collapse; registration rejects cycles. |
+| `specimen_traits(strain:, medium:)` | The strain's traits plus the medium's traits, sorted. |
+| `required_key_specs(trait, strain:, medium:)` | The key specs a mutant of `trait` must pass (Independence rule), as `specs` rows sorted by trait. |
+| `required_key_specs_within(trait, scope)` | The same, with the scope given as trait names. |
+
+They raise `Foundry::Catalogue::NotFound` for an unknown trait, strain or medium, and `Foundry::Catalogue::OutOfScope` if the trait is not in scope. Spec paths are relative to the foundry root; `Foundry.absolute_path(path)` resolves one. `bin/pathway upstream|downstream|key-specs <trait> [--strain S --medium M | --traits a,b] [--absolute]` prints the same, one item per line, for shell callers.
 
 ## Model
 

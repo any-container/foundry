@@ -9,6 +9,12 @@ module Foundry
   # Traits are keyed by name for now. CONTEXT.md says a trait's id is the
   # commit SHA that introduced it; that needs git history and is left for later.
   class Catalogue
+    # Raised by pathway queries for a trait, strain or medium the catalogue
+    # does not have, or a trait outside the given scope.
+    class Error < StandardError; end
+    class NotFound < Error; end
+    class OutOfScope < Error; end
+
     SCHEMA = <<~SQL
       CREATE TABLE media (
         name        TEXT PRIMARY KEY,
@@ -99,7 +105,7 @@ module Foundry
       db.get_first_row("SELECT * FROM traits WHERE name = ?", [name])
     end
 
-    # Direct parents only. Transitive upstream/downstream are step 3.
+    # Direct parents only; see #upstream for the transitive set.
     def parents(name)
       db.execute("SELECT parent FROM trait_parents WHERE trait = ? ORDER BY parent", [name]).map { |row| row["parent"] }
     end
@@ -118,6 +124,82 @@ module Foundry
 
     def strain_traits(strain)
       db.execute("SELECT trait FROM strain_traits WHERE strain = ? ORDER BY trait", [strain]).map { |row| row["trait"] }
+    end
+
+    # Pathway queries. Transitive, excluding the trait itself, sorted by name.
+    # UNION (not UNION ALL) collapses diamonds; registration rejects cycles.
+
+    # Every trait upstream of `name`: its parents, their parents, and so on.
+    def upstream(name)
+      require_trait!(name)
+      names(<<~SQL, name)
+        WITH RECURSIVE up(name) AS (
+          SELECT parent FROM trait_parents WHERE trait = ?
+          UNION
+          SELECT trait_parents.parent FROM trait_parents JOIN up ON trait_parents.trait = up.name
+        )
+        SELECT name FROM up ORDER BY name
+      SQL
+    end
+
+    # Every trait downstream of `name`: its children, their children, and so on.
+    def downstream(name)
+      require_trait!(name)
+      names(<<~SQL, name)
+        WITH RECURSIVE down(name) AS (
+          SELECT trait FROM trait_parents WHERE parent = ?
+          UNION
+          SELECT trait_parents.trait FROM trait_parents JOIN down ON trait_parents.parent = down.name
+        )
+        SELECT name FROM down ORDER BY name
+      SQL
+    end
+
+    # The traits of a specimen grown from `strain` in `medium`: the strain's
+    # traits plus the medium's traits, sorted by name.
+    def specimen_traits(strain:, medium:)
+      raise NotFound, "unknown strain: #{strain}" unless db.get_first_value("SELECT 1 FROM strains WHERE name = ?", [strain])
+      raise NotFound, "unknown medium: #{medium}" unless db.get_first_value("SELECT 1 FROM media WHERE name = ?", [medium])
+
+      names(<<~SQL, strain, medium)
+        SELECT trait AS name FROM strain_traits WHERE strain = ?
+        UNION
+        SELECT name FROM traits WHERE medium = ?
+        ORDER BY name
+      SQL
+    end
+
+    # The key specs a mutant of `name` must pass, for a specimen grown from
+    # `strain` in `medium` (Independence rule in CONTEXT.md). Rows of the specs
+    # table, sorted by trait; paths are relative to the foundry root.
+    def required_key_specs(name, strain:, medium:)
+      required_key_specs_within(name, specimen_traits(strain:, medium:))
+    end
+
+    # As #required_key_specs, with the scope given as trait names: the key
+    # specs of every trait in `scope` that is neither `name` nor downstream of
+    # it. `name` must be in `scope`.
+    def required_key_specs_within(name, scope)
+      scope = scope.uniq
+      scope.each { |trait| require_trait!(trait) }
+      raise OutOfScope, "trait #{name} is not in scope: #{scope.sort.join(", ")}" unless scope.include?(name)
+
+      traits = scope - [name] - downstream(name)
+      return [] if traits.empty?
+
+      db.execute(<<~SQL, traits)
+        SELECT * FROM specs WHERE key = 1 AND trait IN (#{(["?"] * traits.size).join(", ")}) ORDER BY trait
+      SQL
+    end
+
+    private
+
+    def require_trait!(name)
+      raise NotFound, "unknown trait: #{name}" unless trait(name)
+    end
+
+    def names(sql, *binds)
+      db.execute(sql, binds).map { |row| row["name"] }
     end
   end
 end

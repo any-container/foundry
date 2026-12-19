@@ -27,3 +27,9 @@ jobs:
 
       - name: Register the catalogue
         run: bin/register
+
+      - name: Query the pathway (smoke test)
+        run: |
+          bin/pathway upstream routing_and_service_architecture
+          bin/pathway downstream routing_and_service_architecture
+          bin/pathway key-specs routing_and_service_architecture --strain bare --medium ruby_on_rails
