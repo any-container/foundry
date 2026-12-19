@@ -37,6 +37,18 @@ Foundry's catalogue vocabulary is **trait**: `traits/`, `TRAIT.md`.
 - **Valid mutant base.** A mutant's patch applies cleanly to its base blob, which is a blob of its expression. The locus is derived from them. Changing an expression invalidates mutants whose base blobs change, so a maintenance PR must revalidate or update them.
 - **Iterative growth.** A specimen is grown, not built in one shot. Each step adds one expression and its mutants, medium traits first and then in pathway order, and its screen passes before the next step starts.
 
+## Catalogue
+
+Built by `bin/register` (library: `lib/foundry/`) from front matter into `foundry.sqlite3` at the repo root, a git-ignored build artifact. Registration fails, listing every error, unless all rules above that concern the catalogue hold; then it replaces the database.
+
+| Path | Front matter |
+|------|--------------|
+| `media/<name>/MEDIUM.md` | `type: Medium`, `medium: <name>`, `title` |
+| `traits/<name>/TRAIT.md` | `type: Trait`, `trait: <name>`, `kind`, `medium`, `parents`, `specs`; see [traits/CONTEXT.md](traits/CONTEXT.md) |
+| `strains/<name>/STRAIN.md` | `type: Strain`, `strain: <name>`, `title`, `traits` (behavioural trait names, upstream included) |
+
+Tables: `media`, `traits` (kind, medium), `trait_parents` (pathway edges), `specs` (key and security flags), `strains`, `strain_traits`. Traits are keyed by name for now, not commit SHA. Ruby callers `require "foundry"` and use `Foundry::Catalogue.open`.
+
 ## Model
 
 ```mermaid

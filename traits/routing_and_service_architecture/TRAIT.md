@@ -4,6 +4,11 @@ title: Routing and Service Architecture
 description: AGENTS.md routing and per-folder STANDARDS.md coding conventions.
 tags: [feature]
 trait: routing_and_service_architecture
+kind: medium
+medium: ruby_on_rails
+parents: []
+specs:
+  - { path: rails/spec/architecture/standards_spec.rb, key: true }
 generated: { by: process:claude-code, at: 2026-11-05T00:00:00Z }
 status: stable
 ---

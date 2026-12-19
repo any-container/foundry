@@ -8,8 +8,11 @@
 # this folder.
 
 require "pathname"
+require "tmpdir"
+require "foundry"
 
 FOUNDRY_ROOT = Pathname(__dir__).parent.freeze
+FIXTURES = FOUNDRY_ROOT.join("spec/fixtures").freeze
 
 RSpec.configure do |config|
   config.expect_with :rspec do |expectations|

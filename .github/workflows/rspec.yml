@@ -24,3 +24,6 @@ jobs:
 
       - name: Run RSpec
         run: bundle exec rspec
+
+      - name: Register the catalogue
+        run: bin/register
